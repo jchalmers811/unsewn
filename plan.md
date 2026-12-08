@@ -165,7 +165,7 @@ Unsewn is an interactive 3D garment piece for Kate Chalmers's portfolio. It show
 | Auto-turn (2026-12-06) | Only once sewn, so pieces come together facing the viewer |
 | Home page (2026-12-08) | The scroll story is the home page (`/`); the lab moves to `/lab/` |
 | Cutting (2026-12-08) | The story starts with the pieces drawn in a white line where a marker nests them head to toe (grain kept, 180° turns only; `nestPieces()` at build time), then filled in with silk. No sheet of cloth is shown (tried and dropped the same day). The example dress uses 68% of the cloth; the flared gores limit it |
-| Story cards (2026-12-08) | 30rem wide (was 26rem) |
+| Story cards (2026-12-08) | 30rem wide (was 26rem), 2px border (was 1px) |
 
 ## 9. Still open
 1. **Kate's CLO export:** what a glTF export from CLO keeps (separate pattern pieces, 2D layout as UVs). Blocks M4.
