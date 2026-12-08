@@ -1,0 +1,44 @@
+---
+import '../design/tokens.css';
+import '../styles/global.css';
+import fontUrl from '../assets/fonts/inter-tight-latin-wght.woff2?url';
+import { base } from '../lib/base';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+// noindex until it's public in the portfolio (plan.md M5).
+const noindex = import.meta.env.PUBLIC_NOINDEX !== 'false';
+---
+
+<!doctype html>
+<html lang="en-NZ" data-brand="gallery" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  body {
+    background: var(--site-stage-bg);
+    color: var(--site-stage-fg);
+  }
+  a {
+    color: var(--site-stage-fg);
+  }
+  :focus-visible {
+    outline-color: var(--site-stage-selected);
+  }
+</style>

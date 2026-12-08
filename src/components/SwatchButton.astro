@@ -1,0 +1,41 @@
+---
+// One fabric in the picker. The chip's background is the material's swatch from the catalogue (data, not a token).
+interface Props {
+  slug: string;
+  name: string;
+  swatch: string;
+  pressed?: boolean;
+}
+const { slug, name, swatch, pressed = false } = Astro.props;
+---
+
+<button type="button" class="swatch" data-material={slug} aria-pressed={pressed ? 'true' : 'false'} aria-label={name} title={name}>
+  <span class="swatch__chip" style={`background: ${swatch}`}></span>
+</button>
+
+<style>
+  .swatch {
+    display: grid;
+    place-items: center;
+    width: var(--site-size-touch-target);
+    height: var(--site-size-touch-target);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ts-radius-full);
+    background: transparent;
+    cursor: pointer;
+  }
+  .swatch__chip {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--ts-radius-full);
+    box-shadow: inset 0 0 0 1px var(--site-stage-border);
+    transition: transform var(--ts-brand-motion-duration-medium) var(--ts-brand-motion-easing);
+  }
+  .swatch:hover .swatch__chip {
+    transform: scale(1.08);
+  }
+  .swatch[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--site-stage-selected);
+  }
+</style>

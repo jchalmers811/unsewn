@@ -1,0 +1,68 @@
+---
+// One step of the scroll story. `unsew` is where the dress should be (0 sewn, 1 flat) when this section is centred, and
+// `cut` how far back into the cutting it is (1 = the uncut cloth, 0 = cut; see Stage.setCut()).
+// `dye` makes it the tide section: that material rises from the hem as you scroll through it, and the card stays put
+// while it does (src/scripts/scroll-story.ts sizes the section to the dress's height on screen).
+interface Props {
+  unsew: number;
+  cut?: number;
+  dye?: string;
+}
+const { unsew, cut = 0, dye } = Astro.props;
+---
+
+<section class:list={['story', { 'story--dye': dye }]} data-story data-unsew={unsew} data-cut={cut} data-dye={dye}>
+  <div class="story__card">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .story {
+    min-height: 90vh;
+    min-height: 90dvh;
+    display: flex;
+    align-items: center;
+    padding: var(--ts-space-4);
+  }
+  .story__card {
+    max-width: 26rem;
+    padding: var(--ts-space-6);
+    background: var(--site-stage-panel);
+    border: 1px solid var(--site-stage-border);
+    backdrop-filter: blur(8px);
+  }
+  .story__card :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .story__card :global(p) {
+    color: var(--site-stage-fg-muted);
+  }
+  .story__card :global(h1),
+  .story__card :global(h2) {
+    color: var(--site-stage-fg);
+  }
+  .story--dye {
+    align-items: flex-start;
+  }
+  .story--dye .story__card {
+    position: sticky;
+    top: 40vh;
+  }
+  /* Phones: the dress fills the screen behind, so cards sit low and leave it visible. */
+  @media (max-width: 47.99rem) {
+    .story {
+      align-items: flex-end;
+      padding-bottom: var(--site-space-12);
+    }
+    .story__card {
+      padding: var(--ts-space-4);
+    }
+    .story--dye {
+      align-items: flex-start;
+    }
+    .story--dye .story__card {
+      top: 64vh;
+    }
+  }
+</style>

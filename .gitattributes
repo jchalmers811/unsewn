@@ -1,0 +1,11 @@
+# Text files are stored and checked out with LF (CI runs on Linux).
+* text=auto eol=lf
+
+# Binaries: never convert line endings (a converted PDF breaks its byte offsets).
+*.pdf binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.avif binary
+*.woff2 binary

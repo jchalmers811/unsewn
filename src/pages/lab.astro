@@ -1,0 +1,111 @@
+---
+// The lab: pick fabrics, tap to dye, slide to unsew.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MaterialInfo from '../components/MaterialInfo.astro';
+import MaterialPicker from '../components/MaterialPicker.astro';
+import Stage from '../components/Stage.astro';
+import UnsewSlider from '../components/UnsewSlider.astro';
+import { base } from '../lib/base';
+import { READY } from '../lib/materials/catalogue';
+
+const first = READY[0];
+---
+
+<BaseLayout
+  title="Unsewn: a material study by Kate Chalmers"
+  description="One dress, many fabrics. Dye it, turn it, and take it apart into its pattern pieces."
+>
+  <div class="lab">
+    <header class="lab__header">
+      <div>
+        <p class="lab__wordmark">Unsewn</p>
+        <p class="lab__credit">A material study by Kate Chalmers</p>
+      </div>
+      <a class="lab__link" href={base}>The story</a>
+    </header>
+
+    <div class="lab__stage">
+      <Stage label="A sleeveless princess-seam dress in 3D, which you can dye in different fabrics and unsew into its pattern pieces" />
+      <p class="lab__hint" aria-hidden="true">Drag to turn · Tap the dress to dye it</p>
+    </div>
+
+    <div class="lab__controls">
+      <MaterialInfo material={first} />
+      <MaterialPicker materials={READY} selected={first.slug} />
+      <UnsewSlider />
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/lab';
+</script>
+
+<style>
+  .lab {
+    height: 100vh;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    position: relative;
+  }
+  .lab__header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--ts-space-4);
+    padding: var(--ts-space-4);
+    pointer-events: none;
+  }
+  .lab__header a {
+    pointer-events: auto;
+  }
+  .lab__wordmark {
+    margin: 0;
+    font-size: var(--site-font-size-title);
+    font-weight: var(--ts-font-weight-semibold);
+    letter-spacing: var(--site-letter-spacing-heading);
+  }
+  .lab__credit {
+    margin: 0;
+    font-size: var(--site-font-size-caption);
+    color: var(--site-stage-fg-muted);
+  }
+  .lab__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--site-size-touch-target);
+    font-size: var(--ts-font-size-sm);
+  }
+  .lab__stage {
+    position: relative;
+    min-height: 0;
+  }
+  .lab__hint {
+    position: absolute;
+    inset: auto 0 var(--ts-space-2);
+    margin: 0;
+    text-align: center;
+    font-size: var(--site-font-size-caption);
+    color: var(--site-stage-fg-muted);
+    pointer-events: none;
+  }
+  .lab__controls {
+    display: grid;
+    gap: var(--ts-space-4);
+    padding: var(--ts-space-4);
+    border-top: 1px solid var(--site-stage-border);
+    background: var(--site-stage-bg);
+  }
+  @media (min-width: 48rem) {
+    .lab__controls {
+      grid-template-columns: minmax(14rem, 1fr) auto minmax(12rem, 18rem);
+      align-items: end;
+      gap: var(--ts-space-8);
+      padding: var(--ts-space-6) var(--ts-space-8);
+    }
+  }
+</style>

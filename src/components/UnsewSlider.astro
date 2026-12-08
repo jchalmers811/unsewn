@@ -1,0 +1,66 @@
+---
+// Sewn ↔ laid flat as the pattern. Wired up in the page script (data-unsew).
+---
+
+<div class="unsew">
+  <label class="unsew__label" for="unsew">Unsew</label>
+  <input class="unsew__input" id="unsew" type="range" min="0" max="100" step="1" value="0" aria-valuetext="Sewn" data-unsew />
+  <div class="unsew__ends" aria-hidden="true">
+    <span>Sewn</span>
+    <span>Pattern</span>
+  </div>
+</div>
+
+<style>
+  .unsew {
+    display: grid;
+    gap: var(--ts-space-1);
+    min-width: 12rem;
+  }
+  .unsew__label {
+    font-size: var(--site-font-size-caption);
+    color: var(--site-stage-fg-muted);
+  }
+  .unsew__input {
+    width: 100%;
+    height: var(--site-size-touch-target);
+    margin: 0;
+    background: transparent;
+    accent-color: var(--site-stage-selected);
+    cursor: pointer;
+  }
+  .unsew__input::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: var(--ts-radius-full);
+    background: var(--site-stage-track);
+  }
+  .unsew__input::-moz-range-track {
+    height: 4px;
+    border-radius: var(--ts-radius-full);
+    background: var(--site-stage-track);
+  }
+  .unsew__input::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -9px;
+    border-radius: var(--ts-radius-full);
+    background: var(--site-stage-selected);
+  }
+  .unsew__input::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: var(--ts-radius-full);
+    background: var(--site-stage-selected);
+  }
+  .unsew__input {
+    appearance: none;
+  }
+  .unsew__ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--site-font-size-caption);
+    color: var(--site-stage-fg-muted);
+  }
+</style>

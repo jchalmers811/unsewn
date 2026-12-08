@@ -1,0 +1,48 @@
+---
+// Fabric swatches, grouped Realistic and Wild. Clicks are wired up in the page script (data-material).
+import type { MaterialEntry } from '../lib/materials/catalogue';
+import SwatchButton from './SwatchButton.astro';
+
+interface Props {
+  materials: MaterialEntry[];
+  selected: string;
+}
+const { materials, selected } = Astro.props;
+const groups = [
+  { label: 'Realistic', items: materials.filter((m) => m.kind === 'realistic') },
+  { label: 'Wild', items: materials.filter((m) => m.kind === 'wild') },
+].filter((g) => g.items.length);
+---
+
+<div class="picker" role="group" aria-label="Fabric">
+  {
+    groups.map((g) => (
+      <div class="picker__group">
+        <p class="picker__label">{g.label}</p>
+        <div class="picker__row">
+          {g.items.map((m) => (
+            <SwatchButton slug={m.slug} name={m.name} swatch={m.swatch} pressed={m.slug === selected} />
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ts-space-2) var(--ts-space-6);
+  }
+  .picker__label {
+    margin: 0 0 var(--ts-space-1);
+    font-size: var(--site-font-size-caption);
+    color: var(--site-stage-fg-muted);
+  }
+  .picker__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ts-space-1);
+  }
+</style>

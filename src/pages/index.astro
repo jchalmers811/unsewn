@@ -1,0 +1,158 @@
+---
+// The scroll story (the home page): one length of undyed silk is marked and cut into the dress's pieces, they sew
+// themselves together as you scroll, then dye wicks up from the hem at the speed you scroll. Copy is placeholder until
+// Kate writes her own (plan.md §9).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import Stage from '../components/Stage.astro';
+import StorySection from '../components/StorySection.astro';
+import { base } from '../lib/base';
+import { exampleDress } from '../lib/garment/example-dress';
+import { nestPieces } from '../lib/garment/marker';
+import { flattenPanel } from '../lib/garment/pattern';
+
+// The cutting marker is worked out here, at build time, and handed to the stage.
+const marker = nestPieces(exampleDress().map(flattenPanel));
+const used = Math.round(marker.utilisation * 100);
+const markerData = JSON.stringify({ width: marker.width, length: marker.length, placements: marker.placements });
+---
+
+<BaseLayout
+  title="Unsewn: a material study by Kate Chalmers"
+  description="Scroll to cut a dress from one length of undyed silk, sew it together, then watch the dye wick up from the hem."
+>
+  <div class="scrolly" data-marker={markerData}>
+    <div class="scrolly__stage">
+      <Stage label="A length of undyed silk. As you scroll, the pieces of a sleeveless princess-seam dress are marked and cut from it, sew together, then dye rises from the hem" />
+    </div>
+
+    <header class="scrolly__header">
+      <p class="scrolly__wordmark">Unsewn</p>
+      <a class="scrolly__link" href={`${base}lab/`}>Open the lab</a>
+    </header>
+
+    <div class="scrolly__story">
+      <StorySection unsew={1} cut={1}>
+        <p class="eyebrow">A material study by Kate Chalmers</p>
+        <h1>Unsewn</h1>
+        <p>One length of undyed silk. Scroll to cut a dress from it.</p>
+      </StorySection>
+
+      <StorySection unsew={1} cut={0.64}>
+        <h2>Marked out</h2>
+        <p>
+          Ten pattern pieces, nested head to toe so the flared panels interlock. Every grain line runs with the selvedge,
+          so a piece can turn end over end but never sideways.
+        </p>
+      </StorySection>
+
+      <StorySection unsew={1} cut={0.5}>
+        <h2>Cut</h2>
+        <p>{used}% of the cloth becomes dress. The darker offcut round the pieces is the other {100 - used}%.</p>
+      </StorySection>
+
+      <StorySection unsew={1} cut={0}>
+        <h2>The pattern</h2>
+        <p>The pieces in the order they sew together, centre back all the way round, then the straps.</p>
+      </StorySection>
+
+      <StorySection unsew={0.5}>
+        <h2>Seam by seam</h2>
+        <p>
+          Each panel finds its neighbour. The princess seams curve over the bust and shoulder blades, so the panels do
+          the shaping, with no darts.
+        </p>
+      </StorySection>
+
+      <StorySection unsew={0}>
+        <h2>One dress</h2>
+        <p>Ten pieces, sewn. Now for colour.</p>
+      </StorySection>
+
+      <StorySection unsew={0} dye="silk-satin">
+        <h2>Dip-dyed</h2>
+        <p>Keep scrolling. The dye wicks up from the hem as you go, and drains away if you scroll back.</p>
+      </StorySection>
+
+      <StorySection unsew={0}>
+        <h2>Try it yourself</h2>
+        <p>Pick from six fabrics, tap the dress to dye it, and take it apart with a slider.</p>
+        <Button variant="secondary" href={`${base}lab/`}>Open the lab</Button>
+      </StorySection>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import '../scripts/scroll-story';
+</script>
+
+<style>
+  .scrolly {
+    position: relative;
+  }
+  /* Phones: the stage fills the screen behind the story. */
+  .scrolly__stage {
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100lvh;
+  }
+  .scrolly__header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--ts-space-2) var(--ts-space-4);
+    pointer-events: none;
+  }
+  .scrolly__header a {
+    pointer-events: auto;
+  }
+  .scrolly__wordmark {
+    margin: 0;
+    font-size: var(--site-font-size-title);
+    font-weight: var(--ts-font-weight-semibold);
+  }
+  .scrolly__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--site-size-touch-target);
+    font-size: var(--ts-font-size-sm);
+  }
+  .scrolly__story {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .scrolly__story :global(.story__card) {
+    pointer-events: auto;
+  }
+  .scrolly__story > :global(:last-child) {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Wide screens: story on the left, the stage pinned on the right. */
+  @media (min-width: 48rem) {
+    .scrolly {
+      display: grid;
+      grid-template-columns: minmax(22rem, 2fr) 3fr;
+    }
+    .scrolly__stage {
+      position: sticky;
+      top: 0;
+      grid-column: 2;
+      grid-row: 1;
+      height: 100vh;
+      height: 100dvh;
+    }
+    .scrolly__story {
+      grid-column: 1;
+      grid-row: 1;
+      padding-inline: var(--ts-space-8) 0;
+    }
+  }
+</style>

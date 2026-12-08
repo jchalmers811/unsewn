@@ -1,0 +1,69 @@
+---
+// Mirrors the component library's Button (variant="primary" | "secondary") using its --ts-button-* tokens.
+// Large size: 48px tall, above the 44px touch-target minimum.
+// With href it renders a link (extra attributes such as `download` go on the <a>); otherwise a <button>.
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  variant?: 'primary' | 'secondary';
+  href?: string;
+} & HTMLAttributes<'button'> &
+  Pick<HTMLAttributes<'a'>, 'download' | 'rel' | 'target'>;
+
+const { variant = 'primary', href, class: className, type = 'button', download, rel, target, ...rest } = Astro.props;
+const classes = ['button', `button--${variant}`, className].filter(Boolean).join(' ');
+---
+
+{
+  href ? (
+    <a class={classes} href={href} download={download} rel={rel} target={target}>
+      <slot />
+    </a>
+  ) : (
+    <button class={classes} type={type} {...rest}>
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ts-button-gap);
+    min-height: var(--ts-button-lg-height);
+    padding-inline: var(--ts-button-lg-padding-x);
+    border-radius: var(--ts-button-radius);
+    border: 0;
+    font-family: var(--ts-button-font-family);
+    font-size: var(--ts-button-md-font-size);
+    font-weight: var(--ts-button-font-weight);
+    line-height: var(--ts-line-height-tight);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--ts-brand-motion-duration-short) var(--ts-brand-motion-easing);
+  }
+  .button:focus-visible {
+    outline: 2px solid var(--ts-button-focus-ring);
+    outline-offset: 2px;
+  }
+  .button--primary {
+    background: var(--ts-button-primary-bg);
+    color: var(--ts-button-primary-fg);
+  }
+  .button--primary:hover {
+    background: var(--ts-button-primary-bg-hover);
+  }
+  .button--secondary {
+    background: var(--ts-button-secondary-bg);
+    color: var(--ts-button-secondary-fg);
+  }
+  .button--secondary:hover {
+    background: var(--ts-button-secondary-bg-hover);
+  }
+  .button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+</style>

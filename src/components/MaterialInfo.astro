@@ -1,0 +1,44 @@
+---
+// The current fabric: kind, name and a one-line note. A polite live region, so changes are announced.
+import type { MaterialEntry } from '../lib/materials/catalogue';
+
+interface Props {
+  material: MaterialEntry;
+}
+const { material } = Astro.props;
+const kindLabel = (k: MaterialEntry['kind']) => (k === 'realistic' ? 'Realistic' : 'Wild');
+---
+
+<div class="info" aria-live="polite" data-material-info>
+  <p class="info__kind" data-info-kind>{kindLabel(material.kind)}</p>
+  <h2 class="info__name" data-info-name>{material.name}</h2>
+  <p class="info__note" data-info-note>{material.note}</p>
+</div>
+
+<style>
+  .info {
+    min-width: 0;
+  }
+  .info__kind {
+    display: inline-flex;
+    align-items: center;
+    height: var(--ts-badge-height);
+    padding-inline: var(--ts-badge-padding-x);
+    margin: 0 0 var(--ts-space-2);
+    border: 1px solid var(--site-stage-border);
+    border-radius: var(--ts-badge-radius);
+    font-size: var(--ts-badge-font-size);
+    font-weight: var(--ts-badge-font-weight);
+  }
+  .info__name {
+    margin: 0 0 var(--ts-space-1);
+    font-size: var(--site-font-size-heading);
+  }
+  .info__note {
+    margin: 0;
+    max-width: 34ch;
+    font-size: var(--ts-font-size-sm);
+    line-height: var(--ts-line-height-normal);
+    color: var(--site-stage-fg-muted);
+  }
+</style>
