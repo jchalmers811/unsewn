@@ -3,8 +3,8 @@
 An interactive 3D garment for Kate Chalmers's portfolio. Dye one dress in different fabrics (each spreads from where
 you tap), and unsew it into its flat pattern pieces. Two pages share one scene:
 
-- **Scroll story** (`/`, the home page): one length of undyed silk is chalked and cut into the dress's pieces (nested
-  head to toe for the least waste), they sew themselves together as you scroll, then dye wicks up from
+- **Scroll story** (`/`, the home page): a white line draws the dress's pieces (nested head to toe
+  as they'd be cut, for the least waste), they fill in with undyed silk and fly to the pattern layout, they sew themselves together as you scroll, then dye wicks up from
   the hem at the speed you scroll.
 - **Lab** (`/lab/`): fabric picker, tap to dye, an Unsew slider.
 

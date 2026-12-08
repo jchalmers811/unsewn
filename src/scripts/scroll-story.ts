@@ -1,7 +1,7 @@
 // Scroll drives the stage.
-// - Cut and unsew are interpolated between story sections by where they sit on screen: the story starts with one length
-//   of cloth, the pieces are marked and cut from it, then they sew themselves together as you scroll down (and come
-//   apart again, back onto the cloth, as you scroll up).
+// - Cut and unsew are interpolated between story sections by where they sit on screen: a line draws the pieces, they fill
+//   in with silk and lay themselves out as the pattern, then sew together as you scroll down (and run it all backwards
+//   as you scroll up).
 // - In the dye section, the dye line rises from the hem one pixel for every pixel you scroll, so it keeps pace with
 //   the page. The section is sized to the dress's height on screen so the dye reaches the top as it ends.
 import { UNDYED } from '../lib/materials/catalogue';

@@ -18,6 +18,8 @@ export interface SharedUniforms {
   uUnsew: THREE.IUniform<number>;
   /** The cutting: 1 = pieces nested on the cloth, 0 = laid out as the pattern (see VERTEX_CUT). */
   uCut: THREE.IUniform<number>;
+  /** While the cut pieces fill in: anything below this height (metres) isn't there yet. */
+  uFillLine: THREE.IUniform<number>;
 }
 
 /** Per-material uniforms that drive the dye transition. */

@@ -78,7 +78,7 @@ Unsewn is an interactive 3D garment piece for Kate Chalmers's portfolio. It show
   - Hint line: "Drag to turn · Tap the dress to dye it".
   - Tapping the dress dyes it in the next material, starting from where you tapped.
 - **Scroll story (`/`, the home page since 2026-12-08):** about cutting the pieces from the cloth, then the pieces coming together, then the colour.
-  - It opens with one length of **undyed silk** (a base material outside the 24). Scrolling chalks the pattern pieces on it, nested head to toe for the least waste; the offcut darkens to show the waste (the card quotes the share of cloth used), then the pieces lift off and travel to the pattern layout (`Stage.setCut`, 1 → 0).
+  - It opens on an empty stage. Scrolling draws the pattern pieces in a white line, nested head to toe as they'd be cut for the least waste (no cloth is shown); they fill in with **undyed silk** (a base material outside the 24) from the top down, the line fades, and the card quotes the share of cloth used; then the pieces lift off and travel to the pattern layout (`Stage.setCut`, 1 → 0).
   - Scrolling sews them together: unsew is interpolated between sections, from 1 to 0.5 to 0.
   - In the **dye section**, satin dye wicks up from the hem, tied to the scroll. The dye line rises one on-screen pixel per pixel scrolled, and scrolling back drains it. The section is sized to the dress's on-screen height (`Stage.garmentHeightPx()`), so the dye reaches the top as the section ends.
   - On phones, the cards fade as they scroll up into the dress's area, and the dye section's card stays put while the dye rises.
@@ -164,7 +164,8 @@ Unsewn is an interactive 3D garment piece for Kate Chalmers's portfolio. It show
 | Scroll story arc (2026-12-06) | Focus on the pieces coming together: start flat in undyed silk, sew up by scroll, then dye bleeds up from the hem at scroll speed (`Stage.setTide`). Replaces the unsew → velvet → lava arc |
 | Auto-turn (2026-12-06) | Only once sewn, so pieces come together facing the viewer |
 | Home page (2026-12-08) | The scroll story is the home page (`/`); the lab moves to `/lab/` |
-| Cutting (2026-12-08) | The story starts with the pieces cut from one length of silk: a marker nested head to toe (grain kept, 180° turns only), worked out at build time by `nestPieces()`. The example dress uses 68% of the cloth; the flared gores limit it |
+| Cutting (2026-12-08) | The story starts with the pieces drawn in a white line where a marker nests them head to toe (grain kept, 180° turns only; `nestPieces()` at build time), then filled in with silk. No sheet of cloth is shown (tried and dropped the same day). The example dress uses 68% of the cloth; the flared gores limit it |
+| Story cards (2026-12-08) | 30rem wide (was 26rem) |
 
 ## 9. Still open
 1. **Kate's CLO export:** what a glTF export from CLO keeps (separate pattern pieces, 2D layout as UVs). Blocks M4.

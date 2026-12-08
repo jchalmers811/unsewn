@@ -79,6 +79,7 @@ uniform float uUnsew;
 uniform float uCut;
 attribute vec4 aMarker;
 varying float vOnCloth;
+varying float vFillY;
 attribute vec3 aFlat;
 attribute vec3 aFlatCentre;
 attribute vec3 aCentre;
@@ -117,6 +118,7 @@ if (ck < 1.0) {
   unsewPosition = cCentre + cOffset;
   objectNormal.xy = cTurn * objectNormal.xy;
 }
+vFillY = unsewPosition.y;
 `;
 
 /**
@@ -147,6 +149,8 @@ uniform vec3 uOrigin;
 uniform float uRadius;
 uniform float uSign;
 uniform vec3 uEdge;
+uniform float uFillLine;
+varying float vFillY;
 varying float vOnCloth;
 varying vec3 vRest;
 varying vec2 vFabric;
@@ -172,6 +176,7 @@ vec3 unsewBump(vec3 n, float h, float strength) {
  * the outgoing one (uSign = -1) outside it; uSign = 0 means no transition.
  */
 export const FRAGMENT_DYE = /* glsl */ `
+if (vFillY + snoise(vec3(vFabric * 14.0, 0.0)) * 0.02 < uFillLine) discard;
 float dyeD = distance(vRest, uOrigin) + snoise(vRest * 11.0) * 0.04 + snoise(vRest * 37.0) * 0.012;
 if (uSign > 0.5 && dyeD > uRadius) discard;
 if (uSign < -0.5 && dyeD < uRadius) discard;

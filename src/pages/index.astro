@@ -1,6 +1,6 @@
 ---
-// The scroll story (the home page): one length of undyed silk is marked and cut into the dress's pieces, they sew
-// themselves together as you scroll, then dye wicks up from the hem at the speed you scroll. Copy is placeholder until
+// The scroll story (the home page): a line draws the dress's pieces, nested as they'd be cut, they fill in with undyed
+// silk and sew themselves together as you scroll, then dye wicks up from the hem at the speed you scroll. Copy is placeholder until
 // Kate writes her own (plan.md §9).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
@@ -19,11 +19,11 @@ const markerData = JSON.stringify({ width: marker.width, length: marker.length, 
 
 <BaseLayout
   title="Unsewn: a material study by Kate Chalmers"
-  description="Scroll to cut a dress from one length of undyed silk, sew it together, then watch the dye wick up from the hem."
+  description="Scroll to draw a dress's pattern pieces, cut them from undyed silk, sew them together, then watch the dye wick up from the hem."
 >
   <div class="scrolly" data-marker={markerData}>
     <div class="scrolly__stage">
-      <Stage label="A length of undyed silk. As you scroll, the pieces of a sleeveless princess-seam dress are marked and cut from it, sew together, then dye rises from the hem" />
+      <Stage label="As you scroll, a line draws the pieces of a sleeveless princess-seam dress, they fill in with undyed silk, sew together, then dye rises from the hem" />
     </div>
 
     <header class="scrolly__header">
@@ -35,7 +35,7 @@ const markerData = JSON.stringify({ width: marker.width, length: marker.length, 
       <StorySection unsew={1} cut={1}>
         <p class="eyebrow">A material study by Kate Chalmers</p>
         <h1>Unsewn</h1>
-        <p>One length of undyed silk. Scroll to cut a dress from it.</p>
+        <p>A dress, from the first line. Scroll to draw it.</p>
       </StorySection>
 
       <StorySection unsew={1} cut={0.64}>
@@ -48,7 +48,7 @@ const markerData = JSON.stringify({ width: marker.width, length: marker.length, 
 
       <StorySection unsew={1} cut={0.5}>
         <h2>Cut</h2>
-        <p>{used}% of the cloth becomes dress. The darker offcut round the pieces is the other {100 - used}%.</p>
+        <p>Cut from undyed silk. Nested this tightly, {used}% of the length of cloth becomes dress.</p>
       </StorySection>
 
       <StorySection unsew={1} cut={0}>

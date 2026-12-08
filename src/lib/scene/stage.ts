@@ -9,7 +9,6 @@ import { buildFlat, buildGarment, buildMarker } from '../garment/mesh.ts';
 import { type Panel, flattenPanel } from '../garment/pattern.ts';
 import { READY, UNDYED, materialBySlug } from '../materials/catalogue.ts';
 import { type GarmentMaterial, type SharedUniforms, createGarmentMaterial } from '../materials/library.ts';
-import { SHADERS } from '../materials/shaders.ts';
 
 /** A cutting marker for the stage's garment (from nestPieces(), which pages run at build time). */
 export interface MarkerLayout {
@@ -27,7 +26,7 @@ export interface StageOptions {
   initialMaterial?: string;
   /** Start sewn (0) or laid flat (1), without animating there. */
   initialUnsew?: number;
-  /** The cloth the pieces are cut from; without it setCut() does nothing. */
+  /** Where the pieces sit when they're cut; without it setCut() does nothing. */
   marker?: MarkerLayout;
   /** Start at this point of the cutting (see setCut()), without animating there. */
   initialCut?: number;
@@ -55,17 +54,17 @@ const DYE_SECONDS = 2.2;
 const DYE_MAX_RADIUS = 1.5;
 const AUTO_TURN_SPEED = 0.18;
 /**
- * The cutting, as setCut() goes from 1 to 0: chalk traces round the pieces from 1 down to CHALK_DONE; then the offcut
- * darkens round the pieces (down to WASTE_SHOWN) so the waste shows; then from LIFT_FROM down to 0 the pieces lift off
- * one by one and travel to the pattern layout, leaving the offcut behind.
+ * The cutting, as setCut() goes from 1 to 0: a white line draws each piece, nested as they're cut, from 1 down to
+ * DRAWN; the pieces fill in with silk from the top down and the line fades (down to FILLED); then from LIFT_FROM down to
+ * 0 they lift off one by one and travel to the pattern layout.
  */
-const CHALK_DONE = 0.64;
-const WASTE_SHOWN = 0.56;
+const DRAWN = 0.64;
+const FILLED = 0.52;
 const LIFT_FROM = 0.42;
-const OFFCUT_SHADE = 0.22;
-const CHALK = '#4f74c8';
-const CHALK_WIDTH = 0.005;
-const SELVEDGE_WIDTH = 0.012;
+const LINE = '#f3f1ee';
+const LINE_WIDTH = 0.006;
+/** uFillLine when nothing is hidden. */
+const ALL_FILLED = -10;
 
 const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
@@ -93,15 +92,8 @@ export class Stage {
   private panels: Panel[];
   private meshes: [THREE.Mesh, THREE.Mesh];
   private floor: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private shared: SharedUniforms = { uTime: { value: 0 }, uUnsew: { value: 0 }, uCut: { value: 0 } };
-  private cloth: {
-    group: THREE.Group;
-    fades: THREE.Material[];
-    trace: THREE.IUniform<number>;
-    backing: THREE.Mesh;
-    silk: THREE.MeshPhysicalMaterial;
-    silkColour: THREE.Color;
-  } | null = null;
+  private shared: SharedUniforms = { uTime: { value: 0 }, uUnsew: { value: 0 }, uCut: { value: 0 }, uFillLine: { value: ALL_FILLED } };
+  private line: { mesh: THREE.Mesh; material: THREE.MeshBasicMaterial; trace: THREE.IUniform<number> } | null = null;
   private cutTarget = 0;
   private cutNow = 0;
   private pool = new Map<string, GarmentMaterial>();
@@ -160,8 +152,8 @@ export class Stage {
     this.updateLayout(10);
     if (options.marker) {
       this.geometry.setAttribute('aMarker', new THREE.BufferAttribute(buildMarker(this.panels, options.marker.placements, LAYOUT_CENTRE_Y), 4));
-      this.cloth = this.buildCloth(options.marker);
-      this.scene.add(this.cloth.group);
+      this.line = this.buildLine(options.marker);
+      this.scene.add(this.line.mesh);
       this.cutTarget = this.cutNow = Math.min(Math.max(options.initialCut ?? 0, 0), 1);
     }
 
@@ -273,8 +265,8 @@ export class Stage {
   }
 
   /**
-   * The cutting, before the pattern (only with unsew at 1): 1 = one length of cloth, 0 = the pieces cut out and laid
-   * out as the pattern. Chalk marks the pieces first, then they lift off the cloth.
+   * The cutting, before the pattern (only with unsew at 1): 1 = nothing yet, 0 = the pieces cut out and laid out as
+   * the pattern. A line draws the pieces, they fill in with silk, then they travel to the pattern layout.
    */
   setCut(value: number): void {
     this.cutTarget = Math.min(Math.max(value, 0), 1);
@@ -288,10 +280,8 @@ export class Stage {
     document.removeEventListener('visibilitychange', this.updateRunning);
     this.geometry.dispose();
     for (const m of this.pool.values()) m.material.dispose();
-    this.cloth?.group.traverse((o) => {
-      if (o instanceof THREE.Mesh) o.geometry.dispose();
-    });
-    for (const m of this.cloth?.fades ?? []) m.dispose();
+    this.line?.mesh.geometry.dispose();
+    this.line?.material.dispose();
     this.renderer.dispose();
   }
 
@@ -317,78 +307,54 @@ export class Stage {
   }
 
   /**
-   * The cloth the pieces are cut from: a length of undyed silk with a hole where each piece is (the pieces sit in the
-   * holes until they lift off), its two selvedges, and a chalk line round every piece, drawn left to right.
+   * The line that draws each piece where it sits on the marker, one after another, left to right. aTrace says how far
+   * along the drawing each bit of line is (0 to 1); uTrace is how much is drawn.
    */
-  private buildCloth(m: MarkerLayout) {
+  private buildLine(m: MarkerLayout) {
     const outlines = markerOutlines(this.panels, m.placements);
-    const [hw, hl] = [m.width / 2, m.length / 2];
-    const v = (x: number, y: number) => new THREE.Vector2(x, y);
-    const shape = new THREE.Shape([v(-hw, -hl), v(hw, -hl), v(hw, hl), v(-hw, hl)]);
-    for (const o of outlines) shape.holes.push(new THREE.Path(o.map(([x, y]) => v(x, y))));
-
-    const silk = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, transparent: true });
-    silk.setValues(SHADERS[UNDYED.slug].physical as THREE.MeshPhysicalMaterialParameters);
-    const selvedge = new THREE.MeshStandardMaterial({ color: '#9a8e78', roughness: 0.7, transparent: true, side: THREE.DoubleSide });
-
-    // Chalk: a thin strip just outside each piece's edge. aTrace says how far along the drawing each bit is (0 to 1).
     const trace = { value: 0 };
-    const chalk = new THREE.MeshBasicMaterial({ color: CHALK, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-    chalk.onBeforeCompile = (shader) => {
+    const material = new THREE.MeshBasicMaterial({ color: LINE, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    material.onBeforeCompile = (shader) => {
       shader.uniforms.uTrace = trace;
       shader.vertexShader = 'attribute float aTrace;\nvarying float vTrace;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTrace = aTrace;');
       shader.fragmentShader = 'uniform float uTrace;\nvarying float vTrace;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vTrace > uTrace) discard;');
     };
-    chalk.customProgramCacheKey = () => 'unsewn:chalk';
+    material.customProgramCacheKey = () => 'unsewn:line';
     const pos: number[] = [];
     const along: number[] = [];
     const index: number[] = [];
     const leftToRight = outlines.map((_, i) => i).sort((a, b) => m.placements[a].x - m.placements[b].x);
     leftToRight.forEach((pi, rank) => {
       const o = outlines[pi];
-      let signed = 0;
       let perimeter = 0;
       o.forEach(([x0, y0], i) => {
         const [x1, y1] = o[(i + 1) % o.length];
-        signed += x0 * y1 - x1 * y0;
         perimeter += Math.hypot(x1 - x0, y1 - y0);
       });
-      const out = signed > 0 ? 1 : -1;
       let run = 0;
       o.forEach(([x0, y0], i) => {
         const [x1, y1] = o[(i + 1) % o.length];
         const len = Math.hypot(x1 - x0, y1 - y0) || 1;
-        const [nx, ny] = [((y1 - y0) / len) * out * CHALK_WIDTH, (-(x1 - x0) / len) * out * CHALK_WIDTH];
+        // A strip centred on the edge.
+        const [nx, ny] = [((y1 - y0) / len) * (LINE_WIDTH / 2), (-(x1 - x0) / len) * (LINE_WIDTH / 2)];
         const base = pos.length / 3;
-        pos.push(x0, y0, 0, x1, y1, 0, x0 + nx, y0 + ny, 0, x1 + nx, y1 + ny, 0);
+        pos.push(x0 - nx, y0 - ny, 0, x1 - nx, y1 - ny, 0, x0 + nx, y0 + ny, 0, x1 + nx, y1 + ny, 0);
         const [t0, t1] = [(rank + run / perimeter) / outlines.length, (rank + (run + len) / perimeter) / outlines.length];
         along.push(t0, t1, t0, t1);
         index.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
         run += len;
       });
     });
-    const chalkGeometry = new THREE.BufferGeometry();
-    chalkGeometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    chalkGeometry.setAttribute('aTrace', new THREE.Float32BufferAttribute(along, 1));
-    chalkGeometry.setIndex(index);
-
-    const group = new THREE.Group();
-    const cloth = new THREE.Mesh(new THREE.ShapeGeometry(shape), silk);
-    const chalkLines = new THREE.Mesh(chalkGeometry, chalk);
-    chalkLines.position.z = 0.0006;
-    chalkLines.renderOrder = 2;
-    // Until the first piece lifts, a whole backing hides the hairline cracks where the pieces meet their holes.
-    const backing = new THREE.Mesh(new THREE.PlaneGeometry(m.width, m.length), silk);
-    backing.position.z = -0.002;
-    group.add(cloth, chalkLines, backing);
-    for (const side of [-1, 1]) {
-      const strip = new THREE.Mesh(new THREE.PlaneGeometry(SELVEDGE_WIDTH, m.length), selvedge);
-      strip.position.set(side * (hw - SELVEDGE_WIDTH / 2), 0, 0.0003);
-      group.add(strip);
-    }
-    group.position.y = LAYOUT_CENTRE_Y;
-    group.visible = false;
-    return { group, fades: [silk, selvedge, chalk], trace, backing, silk, silkColour: silk.color.clone() };
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geometry.setAttribute('aTrace', new THREE.Float32BufferAttribute(along, 1));
+    geometry.setIndex(index);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(0, LAYOUT_CENTRE_Y, 0.0006);
+    mesh.renderOrder = 2;
+    mesh.frustumCulled = false;
+    mesh.visible = false;
+    return { mesh, material, trace };
   }
 
   private clearTide() {
@@ -490,18 +456,18 @@ export class Stage {
     // The cutting eases the same way.
     this.cutNow += (this.cutTarget - this.cutNow) * (reduced ? 1 : 1 - Math.exp(-dt * 8));
     if (Math.abs(this.cutTarget - this.cutNow) < 1e-4) this.cutNow = this.cutTarget;
-    const cut = this.cloth ? this.cutNow : 0;
+    const cut = this.line ? this.cutNow : 0;
     this.shared.uCut.value = Math.min(cut / LIFT_FROM, 1);
-    if (this.cloth) {
-      this.cloth.trace.value = 1 - smoothstep(CHALK_DONE, 0.97, cut);
-      // The offcut stays while the pieces lift off, then drops back and fades as the last ones reach the pattern.
-      const shown = smoothstep(0.02, 0.2, cut);
-      this.cloth.group.visible = shown > 0.001;
-      this.cloth.backing.visible = cut > LIFT_FROM;
-      const waste = 1 - smoothstep(WASTE_SHOWN, CHALK_DONE - 0.02, cut);
-      this.cloth.silk.color.copy(this.cloth.silkColour).multiplyScalar(1 - (1 - OFFCUT_SHADE) * waste);
-      for (const m of this.cloth.fades) m.opacity = shown;
-      this.cloth.group.position.z = -0.003 - (1 - smoothstep(0, 0.3, cut)) * 0.5;
+    this.shared.uFillLine.value = ALL_FILLED;
+    if (this.line && this.options.marker) {
+      this.line.trace.value = 1 - smoothstep(DRAWN, 0.97, cut);
+      // Silk fills the drawn pieces from the top down: everything below uFillLine is still empty.
+      const fill = 1 - smoothstep(FILLED, DRAWN - 0.01, cut);
+      const top = LAYOUT_CENTRE_Y + this.options.marker.length / 2 + 0.04;
+      if (fill < 1) this.shared.uFillLine.value = top - fill * (this.options.marker.length + 0.08);
+      const opacity = smoothstep(FILLED - 0.04, FILLED + 0.05, cut);
+      this.line.material.opacity = opacity;
+      this.line.mesh.visible = opacity > 0.001 && this.line.trace.value > 0;
     }
     const onCloth = smoothstep(0.08, 0.4, cut);
 
